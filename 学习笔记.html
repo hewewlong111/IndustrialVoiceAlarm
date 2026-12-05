@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="IndustrialVoiceAlarm 学习笔记：Qt Widgets + SQLite 工业设备语音告警项目，按概念、代码位置、自测题组织。">
+<title>IndustrialVoiceAlarm 学习笔记</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --bg-elevated: #ffffff;
+  --sidebar-bg: #eef1f5;
+  --text: #263244;
+  --text-strong: #0f172a;
+  --muted: #6b7280;
+  --border: #e2e6ec;
+  --border-strong: #cbd3de;
+  --accent: #d97706;
+  --accent-soft: #fef3c7;
+  --accent-strong: #b45309;
+  --link: #0b6aa8;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --code-head: #111c30;
+  --code-border: #1e293b;
+  --table-head: #f1f4f8;
+  --table-stripe: #fafbfc;
+  --quote-bg: #fffbeb;
+  --quote-border: #f59e0b;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 10px 28px rgba(15, 23, 42, .06);
+  --tok-comment: #94a3b8;
+  --tok-string: #a7f3d0;
+  --tok-number: #fbbf24;
+  --tok-keyword: #f472b6;
+  --tok-type: #7dd3fc;
+}
+
+html[data-theme="dark"] {
+  --bg: #0b1020;
+  --bg-elevated: #111827;
+  --sidebar-bg: #0e1527;
+  --text: #cbd5e1;
+  --text-strong: #f8fafc;
+  --muted: #94a3b8;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --accent: #f59e0b;
+  --accent-soft: #3a2a0a;
+  --accent-strong: #fbbf24;
+  --link: #7dd3fc;
+  --code-bg: #070b14;
+  --code-text: #dbeafe;
+  --code-head: #0b1222;
+  --code-border: #1e293b;
+  --table-head: #162033;
+  --table-stripe: #0e1729;
+  --quote-bg: #1b1608;
+  --quote-border: #d97706;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 34px rgba(0, 0, 0, .28);
+  --tok-comment: #64748b;
+  --tok-string: #86efac;
+  --tok-number: #fcd34d;
+  --tok-keyword: #f9a8d4;
+  --tok-type: #93c5fd;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: .85rem;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 120;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #fbbf24);
+  transition: width .08s linear;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- 左侧导航 ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px 18px 26px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+
+.brand {
+  padding: 0 8px 20px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-kicker {
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.brand-title {
+  margin-top: 7px;
+  color: var(--text-strong);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.brand-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.side-toc-title {
+  padding: 0 8px 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.side-link {
+  display: block;
+  padding: 7px 10px;
+  border-left: 2px solid transparent;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: .88rem;
+  line-height: 1.45;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.side-link:hover {
+  background: var(--bg-elevated);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.side-link.active {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: 22px;
+  padding: 13px 8px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.7;
+}
+
+/* ---------- 主内容 ---------- */
+.content {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 928px;
+  margin: 0 auto;
+  padding: 11px 48px;
+}
+
+.topbar-title {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: .88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.topbar-spacer { flex: 1; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: .81rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.btn:focus-visible,
+.copy-btn:focus-visible,
+.back-to-top:focus-visible,
+.side-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.content-inner {
+  max-width: 928px;
+  margin: 0 auto;
+  padding: 34px 48px 86px;
+}
+
+/* ---------- 标题与文本 ---------- */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-strong);
+  font-weight: 650;
+  line-height: 1.35;
+  scroll-margin-top: 92px;
+}
+
+h1 {
+  margin: 0 0 1.15rem;
+  font-size: 2.08rem;
+  letter-spacing: -.02em;
+}
+
+h2 {
+  margin: 2.9rem 0 1.05rem;
+  padding: .1rem 0 .48rem .72rem;
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  font-size: 1.52rem;
+}
+
+h3 {
+  margin: 2.1rem 0 .8rem;
+  font-size: 1.2rem;
+}
+
+h4 {
+  margin: 1.55rem 0 .58rem;
+  font-size: 1.04rem;
+}
+
+h5, h6 {
+  margin: 1.2rem 0 .4rem;
+  font-size: .96rem;
+}
+
+h1 + blockquote {
+  margin-top: 1.35rem;
+}
+
+p { margin: .88rem 0; }
+
+strong {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+
+.anchor {
+  margin-left: .45rem;
+  color: var(--muted);
+  font-size: .74em;
+  font-weight: 400;
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity .15s ease, color .15s ease;
+}
+
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+  opacity: 1;
+}
+
+.anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+@media (hover: none) {
+  .anchor { opacity: .38; }
+}
+
+/* ---------- 行内代码 ---------- */
+code {
+  padding: .12em .38em;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  font-size: .87em;
+  word-break: break-word;
+}
+
+/* ---------- 代码块 ---------- */
+.code-block {
+  margin: 1.15rem 0;
+  overflow: hidden;
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  background: var(--code-bg);
+  box-shadow: var(--shadow);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 13px;
+  border-bottom: 1px solid var(--code-border);
+  background: var(--code-head);
+}
+
+.code-lang {
+  color: #94a3b8;
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.copy-btn {
+  padding: 3px 9px;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+
+.copy-btn:hover {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+.copy-btn.copied {
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  color: var(--code-text);
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  font-size: 13.5px;
+  line-height: 1.66;
+  tab-size: 4;
+  -moz-tab-size: 4;
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+  word-break: normal;
+}
+
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-keyword { color: var(--tok-keyword); font-weight: 600; }
+.tok-type { color: var(--tok-type); }
+
+/* ---------- 引用块 ---------- */
+blockquote {
+  margin: 1.25rem 0;
+  padding: 12px 18px;
+  border-left: 4px solid var(--quote-border);
+  border-radius: 0 8px 8px 0;
+  background: var(--quote-bg);
+}
+
+blockquote p { margin: .35rem 0; }
+blockquote p:first-child { margin-top: 0; }
+blockquote p:last-child { margin-bottom: 0; }
+
+/* ---------- 表格 ---------- */
+.table-wrap {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .93rem;
+  line-height: 1.6;
+}
+
+th, td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  text-align: left;
+}
+
+th {
+  background: var(--table-head);
+  color: var(--text-strong);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+tbody tr:nth-child(even) { background: var(--table-stripe); }
+tbody tr:last-child td { border-bottom: 0; }
+
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }
+
+/* ---------- 列表与分隔线 ---------- */
+ul, ol {
+  margin: .8rem 0;
+  padding-left: 1.65rem;
+}
+
+li { margin: .32rem 0; }
+li > ul, li > ol { margin: .35rem 0; }
+
+hr {
+  height: 1px;
+  margin: 2.3rem 0;
+  border: 0;
+  background: var(--border);
+}
+
+/* ---------- 页脚与浮动按钮 ---------- */
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  justify-content: space-between;
+  margin-top: 4rem;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.7;
+}
+
+.page-footer code { font-size: .92em; }
+
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .18s ease, transform .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.back-to-top:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1040px) {
+  .layout { display: block; }
+  .sidebar { display: none; }
+  .topbar-inner,
+  .content-inner { max-width: 900px; }
+}
+
+@media (max-width: 680px) {
+  body { font-size: 15.5px; }
+  .topbar-inner { padding: 9px 16px; }
+  .topbar-title { max-width: 38vw; }
+  .content-inner { padding: 24px 16px 62px; }
+  h1 { font-size: 1.62rem; }
+  h2 { font-size: 1.3rem; margin-top: 2.4rem; }
+  h3 { font-size: 1.12rem; }
+  h4 { font-size: 1rem; }
+  th, td { padding: 7px 9px; }
+  table { font-size: .85rem; }
+  pre { padding: 13px 14px; font-size: 12.5px; }
+  .back-to-top { right: 14px; bottom: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+/* ---------- 打印 ---------- */
+@media print {
+  @page { margin: 16mm 14mm; }
+
+  body {
+    background: #fff;
+    color: #111;
+    font-size: 10.5pt;
+    line-height: 1.6;
+  }
+
+  .sidebar,
+  .topbar,
+  .reading-progress,
+  .back-to-top,
+  .copy-btn,
+  .anchor,
+  .skip-link {
+    display: none !important;
+  }
+
+  .layout { display: block; }
+  .content-inner {
+    max-width: none;
+    padding: 0;
+  }
+
+  h1, h2, h3, h4 {
+    color: #111;
+    break-after: avoid;
+  }
+
+  h2 {
+    margin-top: 1.6rem;
+    border-left-color: #b45309;
+  }
+
+  a { color: #111; text-decoration: none; }
+
+  .code-block {
+    border: 1px solid #d1d5db;
+    background: #f6f8fa;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .code-head {
+    border-bottom-color: #d1d5db;
+    background: #eef1f4;
+  }
+
+  .code-lang { color: #555; }
+
+  pre, pre code { color: #111; white-space: pre-wrap; word-break: break-word; }
+
+  .tok-comment { color: #6b7280; }
+  .tok-string { color: #047857; }
+  .tok-number { color: #92400e; }
+  .tok-keyword { color: #9d174d; }
+  .tok-type { color: #1d4ed8; }
+
+  blockquote {
+    background: #f9fafb;
+    border-left-color: #b45309;
+    break-inside: avoid;
+  }
+
+  .table-wrap {
+    border-color: #d1d5db;
+    box-shadow: none;
+    break-inside: auto;
+  }
+
+  th { background: #f3f4f6; color: #111; }
+  th, td { border-bottom-color: #d1d5db; }
+
+  .page-footer {
+    margin-top: 2rem;
+    border-top-color: #d1d5db;
+    color: #555;
+  }
+}
+</style>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('iva-theme');
+    var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (error) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-kicker">Qt 6 · Widgets · SQLite</div>
+      <div class="brand-title">IndustrialVoiceAlarm</div>
+      <div class="brand-sub">学习笔记</div>
+    </div>
+    <nav class="side-toc" aria-label="章节导航">
+      <div class="side-toc-title">章节</div>
+      <a class="side-link" href="#1-项目全景">1. 项目全景</a>
+        <a class="side-link" href="#2-数据模型">2. 数据模型</a>
+        <a class="side-link" href="#3-程序启动与事件循环">3. 程序启动与事件循环</a>
+        <a class="side-link" href="#4-界面层qt-widgets-与-qss">4. 界面层：Qt Widgets 与 QSS</a>
+        <a class="side-link" href="#5-控制器与线程模型">5. 控制器与线程模型</a>
+        <a class="side-link" href="#6-播放状态机核心">6. 播放状态机（核心）</a>
+        <a class="side-link" href="#7-静默时段">7. 静默时段</a>
+        <a class="side-link" href="#8-数据库与持久化">8. 数据库与持久化</a>
+        <a class="side-link" href="#9-构建mocqrc-与部署">9. 构建、moc、qrc 与部署</a>
+        <a class="side-link" href="#10-一次告警的完整调用链">10. 一次告警的完整调用链</a>
+        <a class="side-link" href="#11-断点调试路线">11. 断点调试路线</a>
+        <a class="side-link" href="#12-从零复刻路线">12. 从零复刻路线</a>
+        <a class="side-link" href="#13-自测题参考答案">13. 自测题参考答案</a>
+        <a class="side-link" href="#14-术语表">14. 术语表</a>
+        <a class="side-link" href="#附推荐阅读顺序">附：推荐阅读顺序</a>
+    </nav>
+    <div class="sidebar-footer">
+      14 章 + 附录<br>
+      约 24,376 字符
+    </div>
+  </aside>
+
+  <main class="content" id="main-content">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-title">IndustrialVoiceAlarm 学习笔记</div>
+        <div class="topbar-spacer"></div>
+        <button class="btn" id="theme-toggle" type="button" aria-label="切换主题">🌙 深色</button>
+        <button class="btn" type="button" onclick="window.print()">🖨 打印 / PDF</button>
+      </div>
+    </div>
+
+    <div class="content-inner">
+<h1 id="industrialvoicealarm-学习笔记">IndustrialVoiceAlarm 学习笔记<a class="anchor" href="#industrialvoicealarm-学习笔记" aria-label="链接到此节">#</a></h1>
+<blockquote><p>目标：<strong>先看懂，再能独立写出一个同类项目。</strong></p><p>使用方式：每一章都按 <strong>概念 → 代码位置 → 自测题</strong> 组织。先读概念，再打开对应文件对照，最后合上代码回答自测题。</p><p>约定：文中的行号基于当前版本（Qt 6.11.1 / MSVC 2022 x64 / C++17）。以后修改代码后行号会偏移，<strong>以函数名为准</strong>，行号只用于快速定位。</p></blockquote>
+<hr>
+<h2 id="目录">目录<a class="anchor" href="#目录" aria-label="链接到此节">#</a></h2>
+<ol><li><a href="#1-项目全景">项目全景</a></li><li><a href="#2-数据模型">数据模型</a></li><li><a href="#3-程序启动与事件循环">程序启动与事件循环</a></li><li><a href="#4-界面层qt-widgets-与-qss">界面层：Qt Widgets 与 QSS</a></li><li><a href="#5-控制器与线程模型">控制器与线程模型</a></li><li><a href="#6-播放状态机核心">播放状态机（核心）</a></li><li><a href="#7-静默时段">静默时段</a></li><li><a href="#8-数据库与持久化">数据库与持久化</a></li><li><a href="#9-构建mocqrc-与部署">构建、moc、qrc 与部署</a></li><li><a href="#10-一次告警的完整调用链">一次告警的完整调用链</a></li><li><a href="#11-断点调试路线">断点调试路线</a></li><li><a href="#12-从零复刻路线">从零复刻路线</a></li><li><a href="#13-自测题参考答案">自测题参考答案</a></li><li><a href="#14-术语表">术语表</a></li></ol>
+<hr>
+<h2 id="1-项目全景">1. 项目全景<a class="anchor" href="#1-项目全景" aria-label="链接到此节">#</a></h2>
+<h3 id="概念">概念<a class="anchor" href="#概念" aria-label="链接到此节">#</a></h3>
+<p>这是一个 <strong>Qt Widgets + SQLite</strong> 的 Windows 桌面演示程序，用来模拟工业设备的语音告警与播报。它不是 QML 项目，界面全部由 C++ 创建。</p>
+<p>程序的核心行为：</p>
+<ul><li>三种告警等级：提示、预警、严重。</li><li>三种播放模式：顺序播报、优先级播报、单条循环。</li><li>音频先进入队列，再由播放线程按规则取出播放。</li><li>支持试听、暂停/继续、停止、拖动进度、音量调节。</li><li>支持静默时段（可跨午夜）。</li><li>音库、设置、待播队列、播放日志都持久化到 SQLite。</li><li>关闭再打开后能恢复上次状态和未播完的队列。</li></ul>
+<h3 id="架构分层">架构分层<a class="anchor" href="#架构分层" aria-label="链接到此节">#</a></h3>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">main.cpp
+  ├─ MainWindow        界面层（View）：只负责显示和收集操作
+  └─ AlarmController   控制层（Controller）：调度、持久化、线程通信
+        ├─ AlarmDatabase   数据层：SQLite，只在主线程使用
+        └─ PlaybackWorker  播放层：独立线程，持有 QMediaPlayer</code></pre></div>
+<h3 id="线程模型">线程模型<a class="anchor" href="#线程模型" aria-label="链接到此节">#</a></h3>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">┌──────────────────────── 主线程（GUI 线程）────────────────────────┐
+│  MainWindow（控件）  AlarmController  AlarmDatabase（SQLite）     │
+│  QApplication 事件循环：鼠标/键盘/定时器/队列信号                  │
+└───────────────▲──────────────────────────────┬────────────────────┘
+                │ 信号（Qt::QueuedConnection）  │ 槽 / invokeMethod（排队）
+                │ stateChanged / progressChanged│ enqueue / preview / seek
+                │ logAdded / queueChanged       │ applySettings / shutdown
+┌───────────────┴──────────────────────────────▼────────────────────┐
+│                    播放线程 "AlarmPlayback"                        │
+│  PlaybackWorker + QMediaPlayer + QAudioOutput + QTimer             │
+└───────────────────────────────────────────────────────────────────┘</code></pre></div>
+<p>记住两条规则：</p>
+<ol><li><strong>Widgets 和 SQLite 只在主线程碰。</strong></li><li><strong>播放线程只通过信号把结果送回来，不直接改界面、不直接写库。</strong></li></ol>
+<h3 id="文件职责表">文件职责表<a class="anchor" href="#文件职责表" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>文件</th><th>职责</th><th>关键入口</th></tr></thead><tbody><tr><td><code>src/main.cpp</code></td><td>创建应用、解析参数、加锁、启动控制器</td><td><code>main()</code> @ <code>main.cpp:25</code></td></tr><tr><td><code>src/Models.h</code></td><td>数据结构与公共判断</td><td><code>isQuietNow()</code> @ <code>Models.h:98</code></td></tr><tr><td><code>src/MainWindow.h/.cpp</code></td><td>界面搭建与刷新</td><td>构造函数 @ <code>MainWindow.cpp:123</code></td></tr><tr><td><code>src/PanelStyle.h</code></td><td>全局 QSS 样式</td><td><code>panelStyle</code> 常量</td></tr><tr><td><code>src/AlarmController.h/.cpp</code></td><td>总调度、线程与数据库的桥梁</td><td><code>start()</code> @ <code>AlarmController.cpp:43</code></td></tr><tr><td><code>src/PlaybackWorker.h/.cpp</code></td><td>排队、抢占、静默、播放</td><td><code>dispatch()</code> @ <code>PlaybackWorker.cpp:218</code></td></tr><tr><td><code>src/AlarmDatabase.h/.cpp</code></td><td>SQLite 建表与读写</td><td><code>initializeSchema()</code> @ <code>AlarmDatabase.cpp:82</code></td></tr><tr><td><code>CMakeLists.txt</code></td><td>构建、资源、部署</td><td><code>qt_add_executable()</code> @ <code>CMakeLists.txt:24</code></td></tr></tbody></table></div>
+<h3 id="自测题">自测题<a class="anchor" href="#自测题" aria-label="链接到此节">#</a></h3>
+<ol><li>这个项目用的是 Qt Widgets 还是 QML？依据是什么？</li><li>哪两个对象必须留在主线程？哪个对象必须放在播放线程？</li><li>为什么播放线程不能直接调用 <code>window_.setProgress(...)</code>？</li></ol>
+<hr>
+<h2 id="2-数据模型">2. 数据模型<a class="anchor" href="#2-数据模型" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-1">概念<a class="anchor" href="#概念-1" aria-label="链接到此节">#</a></h3>
+<p><code>Models.h</code> 只定义“数据长什么样”，不包含界面和播放逻辑。</p>
+<h4 id="21-enum-class强类型枚举">2.1 <code>enum class</code>（强类型枚举）<a class="anchor" href="#21-enum-class强类型枚举" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-keyword">enum</span> <span class="tok-keyword">class</span> AlarmLevel : <span class="tok-keyword">int</span> { Info = <span class="tok-number">1</span>, Warning = <span class="tok-number">2</span>, Critical = <span class="tok-number">3</span> };
+<span class="tok-keyword">enum</span> <span class="tok-keyword">class</span> PlaybackMode : <span class="tok-keyword">int</span> { Fifo = <span class="tok-number">0</span>, Priority = <span class="tok-number">1</span>, Repeat = <span class="tok-number">2</span> };</code></pre></div>
+<ul><li>必须写 <code>AlarmLevel::Info</code>，不能隐式当整数用。</li><li>数字会原样存进 SQLite 的 <code>level</code> / <code>mode</code> 列，<strong>顺序和数值有含义，不要随意改</strong>。</li><li>需要整数时显式转换：<code>static_cast&lt;int&gt;(level)</code>。</li></ul>
+<h4 id="22-四个结构体">2.2 四个结构体<a class="anchor" href="#22-四个结构体" aria-label="链接到此节">#</a></h4>
+<div class="table-wrap"><table><thead><tr><th>结构体</th><th>含义</th><th>关键字段</th></tr></thead><tbody><tr><td><code>AlarmSound</code></td><td>音库中的一条音频</td><td><code>id</code>（数据库主键）、<code>path</code>（本地路径或 <code>:/audio/...</code>）</td></tr><tr><td><code>PlaybackItem</code></td><td>一次待播任务</td><td><code>sound</code> + <code>eventName</code></td></tr><tr><td><code>AppSettings</code></td><td>应用设置整体</td><td>音量、模式、静默开关与起止时间</td></tr><tr><td><code>LogEntry</code></td><td>一条播报日志</td><td>时间、事件、音频、等级、结果</td></tr></tbody></table></div>
+<p><code>PlaybackItem</code> 之所以把“音频”和“事件名”分开，是因为同一首音频可以被不同事件重复使用。</p>
+<h4 id="23-值传递与跨线程元类型">2.3 值传递与跨线程元类型<a class="anchor" href="#23-值传递与跨线程元类型" aria-label="链接到此节">#</a></h4>
+<p>这些结构体都是<strong>值类型</strong>，可以整体复制。跨线程信号槽会复制参数，所以要求类型能放进 <code>QVariant</code>：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">Q_DECLARE_METATYPE(AlarmLevel)
+Q_DECLARE_METATYPE(PlaybackMode)
+Q_DECLARE_METATYPE(AlarmSound)
+Q_DECLARE_METATYPE(PlaybackItem)
+Q_DECLARE_METATYPE(AppSettings)
+Q_DECLARE_METATYPE(LogEntry)</code></pre></div>
+<p>只声明还不够，<code>AlarmController::start()</code> 里还会：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">qRegisterMetaType&lt;AlarmSound&gt;();
+qRegisterMetaType&lt;PlaybackItem&gt;();
+qRegisterMetaType&lt;<span class="tok-type">QList</span>&lt;PlaybackItem&gt;&gt;();
+qRegisterMetaType&lt;AppSettings&gt;();
+qRegisterMetaType&lt;LogEntry&gt;();</code></pre></div>
+<p><strong>为什么需要？</strong> 队列连接（<code>Qt::QueuedConnection</code>）会把参数复制进事件队列，Qt 必须在运行时知道如何按类型名创建和复制这些对象。</p>
+<h4 id="24-跨午夜静默判断">2.4 跨午夜静默判断<a class="anchor" href="#24-跨午夜静默判断" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-keyword">inline</span> <span class="tok-keyword">bool</span> isQuietNow(<span class="tok-keyword">const</span> AppSettings &amp;settings, <span class="tok-type">QTime</span> now = <span class="tok-type">QTime</span>::currentTime())</code></pre></div>
+<p>规则：</p>
+<ul><li>未启用，或开始 == 结束 → 不静默。</li><li>开始 &lt; 结束（如 09:00~17:00）→ <code>now &gt;= start &amp;&amp; now &lt; end</code>。</li><li>开始 &gt; 结束（如 22:00~07:00）→ <code>now &gt;= start || now &lt; end</code>。</li><li><strong>结束时刻不包含</strong>，所以 07:00 整点已经可以正常播报。</li></ul>
+<h3 id="代码位置">代码位置<a class="anchor" href="#代码位置" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>告警等级枚举</td><td><code>src/Models.h:24</code></td></tr><tr><td>播放模式枚举</td><td><code>src/Models.h:30</code></td></tr><tr><td><code>AlarmSound</code></td><td><code>src/Models.h:34</code></td></tr><tr><td><code>PlaybackItem</code></td><td><code>src/Models.h:43</code></td></tr><tr><td><code>AppSettings</code></td><td><code>src/Models.h:50</code></td></tr><tr><td><code>LogEntry</code></td><td><code>src/Models.h:60</code></td></tr><tr><td>静默判断</td><td><code>src/Models.h:98</code></td></tr><tr><td>元类型声明</td><td><code>src/Models.h</code> 末尾</td></tr><tr><td>元类型注册</td><td><code>src/AlarmController.cpp:62</code></td></tr></tbody></table></div>
+<h3 id="自测题-1">自测题<a class="anchor" href="#自测题-1" aria-label="链接到此节">#</a></h3>
+<ol><li>如果把 <code>AlarmLevel::Critical</code> 的值从 3 改成 4，会破坏哪些已有数据？</li><li>为什么 <code>PlaybackItem</code> 不直接只存一个 <code>AlarmSound</code>？</li><li>22:00~07:00 的静默区间里，06:59 和 07:00 分别是否静默？</li><li>为什么 <code>Q_DECLARE_METATYPE</code> 之后还要 <code>qRegisterMetaType</code>？</li></ol>
+<hr>
+<h2 id="3-程序启动与事件循环">3. 程序启动与事件循环<a class="anchor" href="#3-程序启动与事件循环" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-2">概念<a class="anchor" href="#概念-2" aria-label="链接到此节">#</a></h3>
+<p>Qt GUI 程序的生命周期：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">QApplication 构造（初始化 GUI 环境）
+  -&gt; 创建窗口/对象
+  -&gt; window.show()
+  -&gt; app.exec() 进入事件循环（阻塞）
+  -&gt; 最后一个窗口关闭，exec() 返回，程序退出</code></pre></div>
+<p>关键点：</p>
+<ul><li><strong><code>QApplication</code> 必须先于任何 <code>QWidget</code> 创建</strong>，整个进程只能有一个。</li><li><code>QApplication</code> 负责事件循环、平台插件、全局样式、剪贴板、翻译等。</li><li>没有 <code>app.exec()</code>，窗口不会持续响应事件。</li><li><code>QTranslator</code> 让 Qt 自带对话框显示中文。</li><li><code>QCommandLineParser</code> 解析 <code>--data-dir</code>。</li><li><code>QStandardPaths::AppLocalDataLocation</code> 给出默认数据目录（Windows 下通常是 <code>%LOCALAPPDATA%\IndustrialVoiceAlarm</code>）。</li><li><code>QLockFile</code> 防止同一个数据目录被两个进程同时打开。</li><li>先创建 <code>MainWindow</code>，再创建 <code>AlarmController</code>，因为控制器需要窗口引用。</li></ul>
+<h3 id="代码位置-1">代码位置<a class="anchor" href="#代码位置-1" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td><code>main()</code></td><td><code>src/main.cpp:25</code></td></tr><tr><td>创建 <code>QApplication</code></td><td><code>src/main.cpp:29</code></td></tr><tr><td>加载中文翻译</td><td><code>src/main.cpp:37</code></td></tr><tr><td>解析命令行参数</td><td><code>src/main.cpp:53</code></td></tr><tr><td><code>QLockFile</code> 单实例锁</td><td><code>src/main.cpp:68</code></td></tr><tr><td>启动控制器（打开数据库、启动播放线程）</td><td><code>src/main.cpp:79</code></td></tr><tr><td>显示窗口</td><td><code>src/main.cpp:85</code></td></tr><tr><td>进入事件循环</td><td><code>src/main.cpp:88</code></td></tr></tbody></table></div>
+<h3 id="自测题-2">自测题<a class="anchor" href="#自测题-2" aria-label="链接到此节">#</a></h3>
+<ol><li>如果把 <code>QApplication app(argc, argv);</code> 移到 <code>MainWindow window;</code> 后面，会发生什么？</li><li><code>app.exec()</code> 返回后，程序还会继续执行哪些代码？</li><li><code>QLockFile</code> 解决的是什么问题？没有它可能出什么故障？</li><li>为什么 <code>AlarmController</code> 要在 <code>MainWindow</code> 之后创建？</li></ol>
+<hr>
+<h2 id="4-界面层qt-widgets-与-qss">4. 界面层：Qt Widgets 与 QSS<a class="anchor" href="#4-界面层qt-widgets-与-qss" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-3">概念<a class="anchor" href="#概念-3" aria-label="链接到此节">#</a></h3>
+<h4 id="41-widgets-不是-qml">4.1 Widgets 不是 QML<a class="anchor" href="#41-widgets-不是-qml" aria-label="链接到此节">#</a></h4>
+<ul><li><strong>Widgets</strong>：C++ 中用 <code>new QPushButton</code>、<code>new QListWidget</code> 等创建控件，布局用 <code>QVBoxLayout</code> / <code>QHBoxLayout</code>。</li><li><strong>QML</strong>：声明式语言，需要 <code>Qt6::Quick</code> / <code>Qt6::Qml</code>，入口通常是 <code>QQmlApplicationEngine</code>。</li><li>本项目没有 <code>.qml</code> 文件，也没有链接 Quick/Qml，所以是纯 Widgets 项目。</li><li><code>PanelStyle.h</code> 是 <strong>QSS（Qt Style Sheet）</strong>，只是给控件化妆的样式字符串，不是 QML。</li></ul>
+<h4 id="42-父子对象树">4.2 父子对象树<a class="anchor" href="#42-父子对象树" aria-label="链接到此节">#</a></h4>
+<ul><li>控件用 <code>new</code> 创建，指定 parent 或加入布局后，由 Qt 的父子对象树负责析构。</li><li>因此 <code>MainWindow</code> 里的控件指针<strong>不需要手动 delete</strong>。</li></ul>
+<h4 id="43-信号槽界面只报告发生了什么">4.3 信号槽：界面只报告“发生了什么”<a class="anchor" href="#43-信号槽界面只报告发生了什么" aria-label="链接到此节">#</a></h4>
+<p><code>MainWindow</code> 不直接处理业务，而是发信号：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-keyword">void</span> triggerRequested(AlarmLevel level);
+<span class="tok-keyword">void</span> settingsChanged(AppSettings settings);
+<span class="tok-keyword">void</span> previewRequested(AlarmSound sound);</code></pre></div>
+<p>控制器接收后处理，再调用 <code>setSounds()</code> / <code>setSettings()</code> / <code>setQueue()</code> / <code>addLog()</code> 等方法刷新界面。</p>
+<h4 id="44-qss-的两个关键机制">4.4 QSS 的两个关键机制<a class="anchor" href="#44-qss-的两个关键机制" aria-label="链接到此节">#</a></h4>
+<ul><li><strong><code>objectName</code> 选择器</strong>：<code>QWidget#panel</code> 只匹配 <code>setObjectName("panel")</code> 的控件。</li><li><strong>动态属性选择器</strong>：<code>QPushButton[accent="true"]</code>、<code>QLabel[state="active"]</code>。</li><li>动态属性改变后，QSS 不会自动重算，需要：</li></ul>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">widget-&gt;setProperty(<span class="tok-string">"state"</span>, state);
+widget-&gt;style()-&gt;unpolish(widget);
+widget-&gt;style()-&gt;polish(widget);</code></pre></div>
+<p>本项目在 <code>MainWindow::setPlaybackState()</code> 里就是这么做的。</p>
+<h4 id="45-列表项只存数据库-id">4.5 列表项只存数据库 id<a class="anchor" href="#45-列表项只存数据库-id" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">item-&gt;setData(Qt::UserRole, sound.id);</code></pre></div>
+<p><code>sounds_</code> 保存完整数据，列表项只保存 id。读取时用 id 到 <code>sounds_</code> 里查：</p>
+<ul><li>行号会因排序/删除变化，id 不会。</li><li>避免“删除后操作指向了另一条音频”。</li></ul>
+<h4 id="46-qsignalblocker-防止信号回环">4.6 <code>QSignalBlocker</code> 防止信号回环<a class="anchor" href="#46-qsignalblocker-防止信号回环" aria-label="链接到此节">#</a></h4>
+<p>把数据写回控件时会触发 <code>valueChanged</code> / <code>toggled</code> / <code>currentItemChanged</code>，如果不屏蔽，就会再次调用 <code>sendSettings()</code> 或刷新逻辑，形成回环甚至递归。</p>
+<p><code>QSignalBlocker</code> 在作用域内临时屏蔽信号，离开作用域自动恢复。</p>
+<h4 id="47-进度条的拖动中和松手后">4.7 进度条的“拖动中”和“松手后”<a class="anchor" href="#47-进度条的拖动中和松手后" aria-label="链接到此节">#</a></h4>
+<ul><li>进度条内部范围是 0~1000 刻度，不是毫秒，避免超大整数。</li><li><code>sliderMoved</code>：拖动过程中只更新文字。</li><li><code>sliderReleased</code>：松手后才发 <code>seekRequested</code>，真正跳转。</li><li><code>actionTriggered</code>：键盘翻页不会触发 <code>sliderReleased</code>，用它兜底。</li><li><code>setProgress()</code> 中如果 <code>isSliderDown()</code> 为真，就不要覆盖手柄位置，否则会和用户“抢”进度条。</li></ul>
+<h3 id="代码位置-2">代码位置<a class="anchor" href="#代码位置-2" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>主窗口构造函数、整体布局</td><td><code>src/MainWindow.cpp:123</code></td></tr><tr><td>播报控制面板</td><td><code>src/MainWindow.cpp:186</code></td></tr><tr><td>音库面板</td><td><code>src/MainWindow.cpp:291</code></td></tr><tr><td>模拟事件 + 静默设置面板</td><td><code>src/MainWindow.cpp:349</code></td></tr><tr><td>待播队列面板</td><td><code>src/MainWindow.cpp:404</code></td></tr><tr><td>日志面板</td><td><code>src/MainWindow.cpp:424</code></td></tr><tr><td>刷新音库（保留选中项）</td><td><code>src/MainWindow.cpp:441</code></td></tr><tr><td>刷新设置（屏蔽信号）</td><td><code>src/MainWindow.cpp:475</code></td></tr><tr><td>刷新队列</td><td><code>src/MainWindow.cpp:496</code></td></tr><tr><td>追加日志</td><td><code>src/MainWindow.cpp:519</code></td></tr><tr><td>刷新播放状态（动态属性换色）</td><td><code>src/MainWindow.cpp:534</code></td></tr><tr><td>刷新进度（避免拖动被覆盖）</td><td><code>src/MainWindow.cpp:554</code></td></tr><tr><td>按 id 找选中音频</td><td><code>src/MainWindow.cpp:576</code></td></tr><tr><td>收集设置并发信号</td><td><code>src/MainWindow.cpp:673</code></td></tr><tr><td>全局 QSS</td><td><code>src/PanelStyle.h</code></td></tr></tbody></table></div>
+<h3 id="自测题-3">自测题<a class="anchor" href="#自测题-3" aria-label="链接到此节">#</a></h3>
+<ol><li>为什么列表项存 <code>Qt::UserRole</code> 的 id，而不是直接存 <code>AlarmSound</code>？</li><li><code>setSettings()</code> 里不加 <code>QSignalBlocker</code> 可能发生什么？</li><li>为什么拖动进度条时不能每动一下都发 <code>seekRequested</code>？</li><li>动态属性改了以后，为什么必须 <code>unpolish</code> + <code>polish</code>？</li><li>用户点击“触发严重”时，<code>MainWindow</code> 具体做了哪两件事？</li></ol>
+<hr>
+<h2 id="5-控制器与线程模型">5. 控制器与线程模型<a class="anchor" href="#5-控制器与线程模型" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-4">概念<a class="anchor" href="#概念-4" aria-label="链接到此节">#</a></h3>
+<h4 id="51-控制器做什么">5.1 控制器做什么<a class="anchor" href="#51-控制器做什么" aria-label="链接到此节">#</a></h4>
+<p><code>AlarmController</code> 是“总调度”：</p>
+<ul><li>接收界面信号：导入、编辑、删除、设置变化、模拟告警。</li><li>调用数据库读写。</li><li>把播放任务投递给播放线程。</li><li>接收播放线程的状态/进度/日志/队列，刷新界面并保存队列。</li></ul>
+<h4 id="52-线程归属">5.2 线程归属<a class="anchor" href="#52-线程归属" aria-label="链接到此节">#</a></h4>
+<ul><li><code>MainWindow</code>、<code>AlarmDatabase</code> 属于主线程。</li><li><code>PlaybackWorker</code> 通过 <code>moveToThread(&amp;playbackThread_)</code> 移到播放线程。</li><li><strong>QObject 的槽在它所属的线程执行。</strong></li></ul>
+<h4 id="53-跨线程连接">5.3 跨线程连接<a class="anchor" href="#53-跨线程连接" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">connect(worker_, &amp;PlaybackWorker::logAdded,
+        <span class="tok-keyword">this</span>, &amp;AlarmController::recordLog,
+        Qt::QueuedConnection);</code></pre></div>
+<ul><li>显式写 <code>Qt::QueuedConnection</code>：参数被复制进主线程事件队列，稍后执行。</li><li>因此参数类型必须注册元类型。</li><li>界面 -&gt; 播放线程也使用 <code>QueuedConnection</code>。</li></ul>
+<h4 id="54-qmetaobjectinvokemethod">5.4 <code>QMetaObject::invokeMethod</code><a class="anchor" href="#54-qmetaobjectinvokemethod" aria-label="链接到此节">#</a></h4>
+<p>把函数投递到目标对象所在线程执行：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-type">QMetaObject</span>::invokeMethod(worker_, [worker = worker_, item] {
+    worker-&gt;enqueue(item);
+});</code></pre></div>
+<p>比直接 <code>worker_-&gt;enqueue(item)</code> 安全：直接调用会在主线程执行，违反线程归属。</p>
+<h4 id="55-线程退出顺序">5.5 线程退出顺序<a class="anchor" href="#55-线程退出顺序" aria-label="链接到此节">#</a></h4>
+<p>析构时：</p>
+<ol><li><code>BlockingQueuedConnection</code> 调用 <code>shutdown()</code>，保证在播放线程执行完。</li><li><code>playbackThread_.quit()</code>。</li><li><code>playbackThread_.wait()</code>。</li><li>处理主线程事件队列里最后一批 <code>MetaCall</code>，避免丢失最后的队列/日志。</li></ol>
+<h4 id="56-队列快照的过期数据过滤">5.6 队列快照的“过期数据”过滤<a class="anchor" href="#56-队列快照的过期数据过滤" aria-label="链接到此节">#</a></h4>
+<p>删除音库条目后，播放线程可能已经把旧快照发到主线程事件队列里。主线程处理快照时，用当前 <code>sounds_</code> 的 id 集合再过滤一次，避免把已删除的条目重新写回数据库。</p>
+<h4 id="57-保存失败时的回滚">5.7 保存失败时的回滚<a class="anchor" href="#57-保存失败时的回滚" aria-label="链接到此节">#</a></h4>
+<p><code>changeSettings()</code> 先写数据库；失败时用旧的 <code>settings_</code> 重新调用 <code>window_.setSettings(settings_)</code>，让界面回到和数据库一致的状态。</p>
+<h3 id="代码位置-3">代码位置<a class="anchor" href="#代码位置-3" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>析构与线程退出</td><td><code>src/AlarmController.cpp:24</code></td></tr><tr><td><code>start()</code> 总装配</td><td><code>src/AlarmController.cpp:43</code></td></tr><tr><td>注册元类型</td><td><code>src/AlarmController.cpp:62</code></td></tr><tr><td><code>moveToThread</code></td><td><code>src/AlarmController.cpp:70</code></td></tr><tr><td>线程结束 <code>deleteLater</code></td><td><code>src/AlarmController.cpp:73</code></td></tr><tr><td>线程启动初始化</td><td><code>src/AlarmController.cpp:77</code></td></tr><tr><td>队列快照连接与过滤</td><td><code>src/AlarmController.cpp:87</code>（<code>queueChanged</code> lambda）</td></tr><tr><td>导入音频</td><td><code>src/AlarmController.cpp:132</code></td></tr><tr><td>编辑音频</td><td><code>src/AlarmController.cpp:166</code></td></tr><tr><td>删除音频</td><td><code>src/AlarmController.cpp:179</code></td></tr><tr><td>保存设置</td><td><code>src/AlarmController.cpp:191</code></td></tr><tr><td>模拟告警 + 选音</td><td><code>src/AlarmController.cpp:203</code></td></tr><tr><td>记录日志</td><td><code>src/AlarmController.cpp:244</code></td></tr></tbody></table></div>
+<h3 id="自测题-4">自测题<a class="anchor" href="#自测题-4" aria-label="链接到此节">#</a></h3>
+<ol><li>为什么不能直接 <code>worker_-&gt;enqueue(item)</code>？</li><li>为什么 <code>queueChanged</code> / <code>logAdded</code> 要用 <code>Qt::QueuedConnection</code>？</li><li>析构时为什么要先 <code>BlockingQueuedConnection</code> 调 <code>shutdown()</code>，再 <code>quit()</code> / <code>wait()</code>？</li><li>删除音库条目后，为什么还要过滤一次工作线程发来的队列快照？</li><li><code>changeSettings()</code> 保存失败时为什么要恢复界面？</li></ol>
+<hr>
+<h2 id="6-播放状态机核心">6. 播放状态机（核心）<a class="anchor" href="#6-播放状态机核心" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-5">概念<a class="anchor" href="#概念-5" aria-label="链接到此节">#</a></h3>
+<p>这是全项目最值得反复读的部分。三个核心成员：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-type">QList</span>&lt;PlaybackItem&gt; m_pending;          <span class="tok-comment">// 等待播放的队列（不含当前）</span>
+<span class="tok-type">std</span>::<span class="tok-type">optional</span>&lt;PlaybackItem&gt; m_current;  <span class="tok-comment">// 当前正在播的条目</span>
+<span class="tok-keyword">bool</span> m_preview;                         <span class="tok-comment">// 当前是手动试听还是自动告警</span></code></pre></div>
+<h4 id="61-一次播放的生命周期">6.1 一次播放的生命周期<a class="anchor" href="#61-一次播放的生命周期" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">enqueue(item)
+  -&gt; m_pending.append(item)
+  -&gt; dispatch()
+       -&gt; 没有当前条目：takeAt(nextIndex()) -&gt; startItem()
+       -&gt; 有当前条目：根据模式决定“等待 / 抢占 / 让位”
+  -&gt; startItem()
+       -&gt; 设置 m_current
+       -&gt; QMediaPlayer::setSource() + play()
+  -&gt; 播放结束（EndOfMedia）
+       -&gt; deferFinished()
+       -&gt; finishCurrent()
+            -&gt; 写日志
+            -&gt; resetCurrent()
+            -&gt; dispatch() 继续下一条
+            -&gt; publishQueue()</code></pre></div>
+<h4 id="62-dispatch-的决策顺序">6.2 <code>dispatch()</code> 的决策顺序<a class="anchor" href="#62-dispatch-的决策顺序" aria-label="链接到此节">#</a></h4>
+<p>按代码顺序理解：</p>
+<ol><li><strong>正在退出</strong> → 不处理。</li><li><strong>处于静默时段</strong>：<ul><li>自动告警正在播 → <code>suspendCurrent()</code>，放回队首，静默结束后重播。</li><li>手动试听 → 不受影响。</li></ul></li><li><strong>待播队列为空</strong>：<ul><li>没有当前条目 → 发布“等待告警/静默时段”状态。</li></ul></li><li><strong>已有当前条目</strong>：<ul><li>当前是试听 → 自动告警到达，结束试听，让位。</li><li>优先级模式且待播最高等级 &gt; 当前等级 → 抢占，当前条目放回队首。</li><li>否则 → 等当前播完。</li></ul></li><li><strong>可以开始下一条</strong> → <code>startItem(m_pending.takeAt(nextIndex()))</code>。</li></ol>
+<h4 id="63-三种模式的区别">6.3 三种模式的区别<a class="anchor" href="#63-三种模式的区别" aria-label="链接到此节">#</a></h4>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th>下一条怎么选</th><th>正在播时来了更高等级</th></tr></thead><tbody><tr><td>顺序 <code>Fifo</code></td><td>永远队首</td><td>不打断，排队</td></tr><tr><td>优先级 <code>Priority</code></td><td>等级最高；同级取先到的</td><td>打断当前，当前放回队首</td></tr><tr><td>单条循环 <code>Repeat</code></td><td>当前条目播完从头再播</td><td>不切换，直到用户停止</td></tr></tbody></table></div>
+<h4 id="64-抢占后为什么放到队首">6.4 抢占后为什么放到队首<a class="anchor" href="#64-抢占后为什么放到队首" aria-label="链接到此节">#</a></h4>
+<p><code>suspendCurrent()</code> 使用 <code>m_pending.prepend(*m_current)</code>。</p>
+<ul><li>被打断的提示还没完整播过，应该尽快补播。</li><li>放在队首，保证高等级播完后立刻接上。</li><li>重播时从头开始，保证完整性。</li></ul>
+<h4 id="65-为什么-deferfinished-要延迟一步">6.5 为什么 <code>deferFinished()</code> 要延迟一步<a class="anchor" href="#65-为什么-deferfinished-要延迟一步" aria-label="链接到此节">#</a></h4>
+<p>媒体信号（<code>EndOfMedia</code>、<code>errorOccurred</code>）可能在 <code>setSource()</code> 或 <code>stop()</code> 内部同步发出。如果此时立刻切换音频，会在媒体对象的回调里再次操作它，容易出问题。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-type">QTimer</span>::singleShot(<span class="tok-number">0</span>, <span class="tok-keyword">this</span>, [<span class="tok-keyword">this</span>, attempt, result, reachedEnd] {
+    <span class="tok-keyword">if</span> (attempt != m_attempt) <span class="tok-keyword">return</span>;  <span class="tok-comment">// 旧回调作废</span>
+    ...
+});</code></pre></div>
+<p><code>m_attempt</code> 是“播放代次”：</p>
+<ul><li>每次 <code>startItem()</code> / <code>resetCurrent()</code> 都 <code>++m_attempt</code>。</li><li>延迟回调执行时如果代次已经变了，说明用户已经切到别的音频，这个旧回调必须忽略。</li></ul>
+<h4 id="66-单条循环">6.6 单条循环<a class="anchor" href="#66-单条循环" aria-label="链接到此节">#</a></h4>
+<p>自然播放结束且模式为 <code>Repeat</code> 时：</p>
+<ul><li>不调用 <code>finishCurrent()</code>。</li><li>直接 <code>setPosition(0)</code> + <code>play()</code>。</li><li>如果此时进入静默时段，则走 <code>dispatch()</code> 暂停。</li></ul>
+<h4 id="67-手动试听的优先级">6.7 手动试听的优先级<a class="anchor" href="#67-手动试听的优先级" aria-label="链接到此节">#</a></h4>
+<ul><li>自动告警正在播 → 拒绝试听，并写日志。</li><li>试听正在播 → 新试听可以直接替换。</li><li>试听期间自动告警到达 → 立即结束试听，让位给告警。</li><li>试听不进入持久化队列（<code>publishQueue()</code> 只把非试听的当前条目算进去）。</li></ul>
+<h4 id="68-队列快照">6.8 队列快照<a class="anchor" href="#68-队列快照" aria-label="链接到此节">#</a></h4>
+<p><code>publishQueue()</code> 发送的是“当前 + 待播”的完整快照：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp"><span class="tok-type">QList</span>&lt;PlaybackItem&gt; queue = m_pending;
+<span class="tok-keyword">if</span> (m_current &amp;&amp; !m_preview)
+    queue.prepend(*m_current);</code></pre></div>
+<p>这样应用重启后，能把“正在播但没播完”的那条也恢复出来。</p>
+<h3 id="代码位置-4">代码位置<a class="anchor" href="#代码位置-4" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>初始化媒体对象和静默定时器</td><td><code>src/PlaybackWorker.cpp:34</code></td></tr><tr><td>应用设置</td><td><code>src/PlaybackWorker.cpp:95</code></td></tr><tr><td>恢复队列</td><td><code>src/PlaybackWorker.cpp:116</code></td></tr><tr><td>新告警入队</td><td><code>src/PlaybackWorker.cpp:124</code></td></tr><tr><td>手动试听</td><td><code>src/PlaybackWorker.cpp:138</code></td></tr><tr><td>暂停/继续</td><td><code>src/PlaybackWorker.cpp:155</code></td></tr><tr><td>停止</td><td><code>src/PlaybackWorker.cpp:173</code></td></tr><tr><td>跳转</td><td><code>src/PlaybackWorker.cpp:178</code></td></tr><tr><td>编辑音频后同步队列</td><td><code>src/PlaybackWorker.cpp:185</code></td></tr><tr><td>删除音频后清理队列</td><td><code>src/PlaybackWorker.cpp:196</code></td></tr><tr><td>退出清理</td><td><code>src/PlaybackWorker.cpp:209</code></td></tr><tr><td><strong>核心状态机 <code>dispatch()</code></strong></td><td><code>src/PlaybackWorker.cpp:218</code></td></tr><tr><td>选下一条 <code>nextIndex()</code></td><td><code>src/PlaybackWorker.cpp:261</code></td></tr><tr><td>开始播放 <code>startItem()</code></td><td><code>src/PlaybackWorker.cpp:277</code></td></tr><tr><td>延迟处理结束 <code>deferFinished()</code></td><td><code>src/PlaybackWorker.cpp:303</code></td></tr><tr><td>正常结束 <code>finishCurrent()</code></td><td><code>src/PlaybackWorker.cpp:335</code></td></tr><tr><td>被打断 <code>suspendCurrent()</code></td><td><code>src/PlaybackWorker.cpp:345</code></td></tr><tr><td>清空当前 <code>resetCurrent()</code></td><td><code>src/PlaybackWorker.cpp:354</code></td></tr><tr><td>发布队列快照</td><td><code>src/PlaybackWorker.cpp:366</code></td></tr><tr><td>发布播放状态</td><td><code>src/PlaybackWorker.cpp:376</code></td></tr><tr><td>写日志信号</td><td><code>src/PlaybackWorker.cpp:398</code></td></tr></tbody></table></div>
+<h3 id="自测题-5">自测题<a class="anchor" href="#自测题-5" aria-label="链接到此节">#</a></h3>
+<ol><li>优先级模式下，同级告警为什么取“先到的”而不是“id 最大的”？</li><li>正在播提示级时来了严重级，<code>dispatch()</code> 会走哪几步？提示级最后在哪里？</li><li>为什么 <code>finishCurrent()</code> 之后还要再调用一次 <code>dispatch()</code>？</li><li>为什么 <code>deferFinished()</code> 里要检查 <code>attempt != m_attempt</code>？</li><li>手动试听为什么不进入持久化队列？</li><li>单条循环模式下，<code>m_pending</code> 会怎么变化？</li></ol>
+<hr>
+<h2 id="7-静默时段">7. 静默时段<a class="anchor" href="#7-静默时段" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-6">概念<a class="anchor" href="#概念-6" aria-label="链接到此节">#</a></h3>
+<p>静默时段是一个“时间窗口”，窗口内：</p>
+<ul><li><strong>新到达的自动告警</strong>：不播放，只写一条“静默时段，未播报”的日志。</li><li><strong>已经在播的自动告警</strong>：暂停，放回队首，静默结束后从头重播。</li><li><strong>已经在队列里等待的告警</strong>：不丢，静默结束后继续处理。</li><li><strong>手动试听</strong>：仍然可用，不受静默限制。</li><li><strong>设置本身</strong>：开始 == 结束时，静默不生效。</li></ul>
+<p>判断逻辑在 <code>Models.h::isQuietNow()</code>，支持跨午夜。</p>
+<p>播放线程里有一个每秒触发一次的 <code>QTimer</code>，用来检测“进入/离开静默”这种不依赖用户操作的状态变化：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">connect(m_quietTimer, &amp;<span class="tok-type">QTimer</span>::timeout, <span class="tok-keyword">this</span>, [<span class="tok-keyword">this</span>] {
+    <span class="tok-keyword">const</span> <span class="tok-keyword">bool</span> quiet = isQuietNow(m_settings);
+    <span class="tok-keyword">if</span> (quiet == m_wasQuiet) <span class="tok-keyword">return</span>;
+    m_wasQuiet = quiet;
+    dispatch();
+    publishQueue();
+});</code></pre></div>
+<p>行为矩阵：</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>静默期间</th><th>静默结束后</th></tr></thead><tbody><tr><td>新自动告警</td><td>只记日志</td><td>不会自动补播（因为没有入队）</td></tr><tr><td>已在播自动告警</td><td>暂停并放回队首</td><td>从头重播</td></tr><tr><td>已排队告警</td><td>保留</td><td>继续播放</td></tr><tr><td>手动试听</td><td>可用</td><td>可用</td></tr><tr><td>设置变化</td><td>立即重新调度</td><td>立即重新调度</td></tr></tbody></table></div>
+<h3 id="代码位置-5">代码位置<a class="anchor" href="#代码位置-5" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>静默判断（含跨午夜）</td><td><code>src/Models.h:98</code></td></tr><tr><td>每秒检查定时器</td><td><code>src/PlaybackWorker.cpp:81</code></td></tr><tr><td>新告警入队时的静默处理</td><td><code>src/PlaybackWorker.cpp:124</code></td></tr><tr><td><code>dispatch()</code> 中的静默分支</td><td><code>src/PlaybackWorker.cpp:218</code></td></tr><tr><td>循环模式下的静默检查</td><td><code>src/PlaybackWorker.cpp:303</code></td></tr><tr><td>界面上的静默开关与时间编辑</td><td><code>src/MainWindow.cpp:349</code></td></tr></tbody></table></div>
+<h3 id="自测题-6">自测题<a class="anchor" href="#自测题-6" aria-label="链接到此节">#</a></h3>
+<ol><li>22:00~07:00 的静默区间，06:59:59 和 07:00:00 分别是否静默？</li><li>静默期间新来的告警，静默结束后会不会自动补播？为什么？</li><li>为什么需要一个每秒触发的定时器，而不是只在 <code>enqueue()</code> 时判断？</li><li>手动试听为什么可以不受静默限制？</li></ol>
+<hr>
+<h2 id="8-数据库与持久化">8. 数据库与持久化<a class="anchor" href="#8-数据库与持久化" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-7">概念<a class="anchor" href="#概念-7" aria-label="链接到此节">#</a></h3>
+<h4 id="81-四张表">8.1 四张表<a class="anchor" href="#81-四张表" aria-label="链接到此节">#</a></h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>作用</th><th>关键约束</th></tr></thead><tbody><tr><td><code>alarm_sounds</code></td><td>音库</td><td><code>id</code> 自增主键；<code>level</code> 限制 1~3</td></tr><tr><td><code>settings</code></td><td>设置，永远只有一行</td><td><code>id = 1</code>；音量 0~100；模式 0~2</td></tr><tr><td><code>playback_queue</code></td><td>待播队列快照</td><td><code>position</code> 主键；<code>sound_id</code> 外键，删除级联</td></tr><tr><td><code>playback_logs</code></td><td>播报日志</td><td>只追加；时间存 UTC</td></tr></tbody></table></div>
+<h4 id="82-连接名与线程">8.2 连接名与线程<a class="anchor" href="#82-连接名与线程" aria-label="链接到此节">#</a></h4>
+<ul><li>每个 <code>AlarmDatabase</code> 实例用 UUID 生成唯一连接名，避免多个实例互相干扰。</li><li>析构时先 <code>close()</code>，再把 <code>database_</code> 置空，最后 <code>removeDatabase()</code>，否则 Qt 会警告“connection is still in use”。</li><li><strong>所有 SQL 操作都在主线程</strong>，因为 Qt 的 SQLite 连接不是线程安全的。</li></ul>
+<h4 id="83-首次建库与版本号">8.3 首次建库与版本号<a class="anchor" href="#83-首次建库与版本号" aria-label="链接到此节">#</a></h4>
+<ul><li><code>PRAGMA user_version</code> 是 SQLite 内置的整数标记。</li><li>版本 0 = 全新数据库，建表并写入三条内置音频和默认设置，最后设成 1。</li><li>版本 1 = 已初始化，直接使用。</li><li>其他版本 = 未知/更新版本，拒绝打开，避免损坏数据。</li><li>整个初始化在一个事务里完成。</li></ul>
+<h4 id="84-外键与级联删除">8.4 外键与级联删除<a class="anchor" href="#84-外键与级联删除" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">SQL</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-sql"><span class="tok-keyword">PRAGMA</span> foreign_keys = <span class="tok-keyword">ON</span>;
+sound_id <span class="tok-keyword">INTEGER</span> <span class="tok-keyword">NOT</span> <span class="tok-keyword">NULL</span> <span class="tok-keyword">REFERENCES</span> alarm_sounds(id) <span class="tok-keyword">ON</span> <span class="tok-keyword">DELETE</span> <span class="tok-keyword">CASCADE</span></code></pre></div>
+<p>删除音库条目时，队列中引用它的行会自动删除。</p>
+<h4 id="85-prepared-statement">8.5 Prepared Statement<a class="anchor" href="#85-prepared-statement" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">query.prepare(<span class="tok-string">"INSERT INTO alarm_sounds (name, path, level) VALUES (?, ?, ?)"</span>);
+query.bindValue(<span class="tok-number">0</span>, sound.name);</code></pre></div>
+<p>好处：</p>
+<ul><li>SQL 只解析一次，循环插入更快。</li><li>参数不会被拼进 SQL，避免注入和引号转义问题。</li></ul>
+<h4 id="86-事务">8.6 事务<a class="anchor" href="#86-事务" aria-label="链接到此节">#</a></h4>
+<p>批量导入、建库、保存队列都使用事务：</p>
+<ul><li>全部成功才 <code>commit()</code>。</li><li>任何一步失败就 <code>rollback()</code>，不会出现“写了一半”的中间状态。</li></ul>
+<h4 id="87-队列采用整表覆盖">8.7 队列采用“整表覆盖”<a class="anchor" href="#87-队列采用整表覆盖" aria-label="链接到此节">#</a></h4>
+<p><code>saveQueue()</code> 先 <code>DELETE FROM playback_queue</code>，再按当前顺序逐条 <code>INSERT</code>。</p>
+<p>原因：队列通常很短，整表覆盖比逐条比对增删改简单可靠；事务保证不会出现“删了但没插”的中间态。</p>
+<h4 id="88-时间统一存-utc">8.8 时间统一存 UTC<a class="anchor" href="#88-时间统一存-utc" aria-label="链接到此节">#</a></h4>
+<p><code>appendLog()</code>：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C++</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cpp">log.time.toUTC().toString(Qt::ISODateWithMs)</code></pre></div>
+<p>读取时再 <code>toLocalTime()</code> 显示，跨时区/夏令时都不会错。</p>
+<h3 id="代码位置-6">代码位置<a class="anchor" href="#代码位置-6" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>构造函数（唯一连接名）</td><td><code>src/AlarmDatabase.cpp:29</code></td></tr><tr><td>析构（关闭并移除连接）</td><td><code>src/AlarmDatabase.cpp:37</code></td></tr><tr><td><code>open()</code>（驱动、忙等待、外键）</td><td><code>src/AlarmDatabase.cpp:49</code></td></tr><tr><td>建表、内置数据、版本号</td><td><code>src/AlarmDatabase.cpp:82</code></td></tr><tr><td>读音库</td><td><code>src/AlarmDatabase.cpp:169</code></td></tr><tr><td>读设置</td><td><code>src/AlarmDatabase.cpp:190</code></td></tr><tr><td>读队列（JOIN 音库）</td><td><code>src/AlarmDatabase.cpp:213</code></td></tr><tr><td>读日志</td><td><code>src/AlarmDatabase.cpp:238</code></td></tr><tr><td>批量插入（事务）</td><td><code>src/AlarmDatabase.cpp:266</code></td></tr><tr><td>更新音频</td><td><code>src/AlarmDatabase.cpp:293</code></td></tr><tr><td>删除音频（级联）</td><td><code>src/AlarmDatabase.cpp:306</code></td></tr><tr><td>保存设置</td><td><code>src/AlarmDatabase.cpp:318</code></td></tr><tr><td>保存队列（整表覆盖）</td><td><code>src/AlarmDatabase.cpp:337</code></td></tr><tr><td>追加日志（UTC）</td><td><code>src/AlarmDatabase.cpp:365</code></td></tr><tr><td>执行无参 SQL</td><td><code>src/AlarmDatabase.cpp:383</code></td></tr><tr><td>事务封装</td><td><code>src/AlarmDatabase.cpp:389</code></td></tr><tr><td>记录错误</td><td><code>src/AlarmDatabase.cpp:407</code></td></tr></tbody></table></div>
+<h3 id="自测题-7">自测题<a class="anchor" href="#自测题-7" aria-label="链接到此节">#</a></h3>
+<ol><li>为什么删除音库条目后，队列里的对应项会自动消失？</li><li>为什么 <code>saveQueue()</code> 采用“先删后插”，而不是逐条更新？</li><li>为什么日志时间要存 UTC，而不是本地时间？</li><li>如果部署时漏了 <code>sqldrivers/qsqlite.dll</code>，会在哪一步失败？</li><li><code>user_version</code> 解决了什么问题？</li></ol>
+<hr>
+<h2 id="9-构建mocqrc-与部署">9. 构建、moc、qrc 与部署<a class="anchor" href="#9-构建mocqrc-与部署" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-8">概念<a class="anchor" href="#概念-8" aria-label="链接到此节">#</a></h3>
+<h4 id="91-cmake-的工作方式">9.1 CMake 的工作方式<a class="anchor" href="#91-cmake-的工作方式" aria-label="链接到此节">#</a></h4>
+<p>CMake 不直接编译代码，而是：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">CMakeLists.txt -&gt; 生成 Visual Studio 工程（.slnx/.vcxproj）-&gt; MSBuild 调用 MSVC 编译</code></pre></div>
+<h4 id="92-automoc-与-moc">9.2 AUTOMOC 与 moc<a class="anchor" href="#92-automoc-与-moc" aria-label="链接到此节">#</a></h4>
+<ul><li>头文件里写了 <code>Q_OBJECT</code> 的类，需要 moc 生成元对象代码。</li><li><code>qt_standard_project_setup()</code> 会开启 <code>CMAKE_AUTOMOC</code>。</li><li>生成结果在：</li></ul>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">build\vs2026\IndustrialVoiceAlarm_autogen\include_Debug\UVLADIE3JM\moc_*.cpp</code></pre></div>
+<ul><li>所有 moc 文件被汇总进 <code>mocs_compilation_Debug.cpp</code>，一起编译。</li><li><code>UVLADIE3JM</code> 是 CMake 生成的临时目录名，不是源码目录。</li><li>moc 文件开头会写 <code>Created by: The Qt Meta Object Compiler version 69 (Qt 6.11.1)</code>。</li><li>本项目只有 <code>MainWindow.h</code> 和 <code>PlaybackWorker.h</code> 有 <code>Q_OBJECT</code>，所以只有两个 moc 文件。</li><li><code>AlarmController.h</code> 虽然继承 <code>QObject</code>，但没写 <code>Q_OBJECT</code>，所以没有 moc。</li></ul>
+<h4 id="93-qrc-资源">9.3 qrc 资源<a class="anchor" href="#93-qrc-资源" aria-label="链接到此节">#</a></h4>
+<div class="code-block"><div class="code-head"><span class="code-lang">CMake</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-cmake"><span class="tok-keyword">qt_add_resources</span>(IndustrialVoiceAlarm <span class="tok-string">"demo_audio"</span>
+    PREFIX <span class="tok-string">"/audio"</span>
+    BASE <span class="tok-string">"assets"</span>
+    FILES assets/info.wav assets/warning.wav assets/critical.wav
+)</code></pre></div>
+<ul><li>三个 wav 被编译进 exe。</li><li>运行时用 <code>:/audio/info.wav</code> 访问。</li><li>播放时 <code>startItem()</code> 会把 <code>:/...</code> 转成 <code>qrc:/...</code> 的 URL。</li></ul>
+<h4 id="94-部署">9.4 部署<a class="anchor" href="#94-部署" aria-label="链接到此节">#</a></h4>
+<p>构建完成后 <code>windeployqt</code> 自动把：</p>
+<ul><li>Qt DLL（<code>Qt6Cored.dll</code>、<code>Qt6Widgetsd.dll</code>……）</li><li>平台插件（<code>platforms/qwindowsd.dll</code>）</li><li>多媒体后端（<code>multimedia/ffmpegmediaplugind.dll</code> 等）</li><li>SQLite 驱动（<code>sqldrivers/qsqlited.dll</code>）</li></ul>
+<p>复制到 exe 同目录。还会额外复制 <code>translations/qtbase_zh_CN.qm</code>。</p>
+<h4 id="95-查看-qt-版本">9.5 查看 Qt 版本<a class="anchor" href="#95-查看-qt-版本" aria-label="链接到此节">#</a></h4>
+<ul><li><code>build\vs2026\CMakeCache.txt</code> 里的 <code>Qt6_DIR</code>。</li><li><code>CMakePresets.json</code> 里的 <code>Qt6_ROOT</code>。</li><li>moc 文件头部。</li><li><code>C:\Qt\6.11.1\msvc2022_64\bin\qmake.exe --version</code>。</li><li>代码里 <code>qVersion()</code> / <code>QT_VERSION_STR</code>。</li></ul>
+<h3 id="代码位置-7">代码位置<a class="anchor" href="#代码位置-7" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>查找 Qt6</td><td><code>CMakeLists.txt:16</code></td></tr><tr><td>开启 AUTOMOC 等</td><td><code>CMakeLists.txt:20</code></td></tr><tr><td>定义可执行程序</td><td><code>CMakeLists.txt:24</code></td></tr><tr><td>打包三个 wav</td><td><code>CMakeLists.txt:40</code></td></tr><tr><td>链接 Qt 模块</td><td><code>CMakeLists.txt:47</code></td></tr><tr><td>MSVC <code>/utf-8 /W4</code></td><td><code>CMakeLists.txt</code> 的 <code>if(MSVC)</code> 段</td></tr><tr><td>windeployqt 部署</td><td><code>CMakeLists.txt</code> 的 <code>if(WIN32)</code> 段</td></tr><tr><td>生成的 moc 汇总文件</td><td><code>build\vs2026\IndustrialVoiceAlarm_autogen\mocs_compilation_Debug.cpp</code></td></tr></tbody></table></div>
+<h3 id="自测题-8">自测题<a class="anchor" href="#自测题-8" aria-label="链接到此节">#</a></h3>
+<ol><li><code>#include &lt;QApplication&gt;</code> 和 <code>target_link_libraries(... Qt6::Widgets)</code> 分别解决什么问题？</li><li>为什么 <code>MainWindow.h</code> 会产生 <code>moc_MainWindow.cpp</code>，而 <code>AlarmDatabase.h</code> 不会？</li><li>删除 <code>build\</code> 目录后，<code>moc_*.cpp</code> 和 <code>qrc_*.cpp</code> 会怎样？</li><li>如果 exe 拷到别的电脑上打不开，最可能缺什么？</li><li><code>find_package(Qt6 6.8 ...)</code> 里的 6.8 是“实际版本”还是“最低版本”？实际版本从哪里看？</li></ol>
+<hr>
+<h2 id="10-一次告警的完整调用链">10. 一次告警的完整调用链<a class="anchor" href="#10-一次告警的完整调用链" aria-label="链接到此节">#</a></h2>
+<p>下面以“点击 <strong>触发严重</strong>”为例，把整个链路串起来。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">文本</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">[界面] MainWindow::createSettingsPanel 中的按钮 lambda
+   emit triggerRequested(AlarmLevel::Critical)
+        │
+        ▼
+[主线程] AlarmController::handleDeviceAlarm(level)
+   1. 根据等级生成事件名（如“安全联锁触发”）
+   2. 在 sounds_ 中找同等级、id 最大的一条
+   3. 若没有：写“未配置”日志并提示
+   4. 若有：构造 PlaybackItem
+   5. QMetaObject::invokeMethod 投递到播放线程
+        │
+        ▼
+[播放线程] PlaybackWorker::enqueue(item)
+   - 若静默：写“静默时段，未播报”日志，返回
+   - 否则 append 到 m_pending
+   - dispatch()
+        │
+        ▼
+[播放线程] PlaybackWorker::dispatch()
+   - 检查静默
+   - 检查 m_pending
+   - 处理当前条目（等待/抢占/让位）
+   - takeAt(nextIndex()) -&gt; startItem()
+        │
+        ▼
+[播放线程] PlaybackWorker::startItem(item, false)
+   - m_current = item
+   - 检查文件存在
+   - 本地文件转 file://，qrc 转 qrc:/
+   - m_player-&gt;setSource(...)
+   - m_player-&gt;play()
+        │
+        ├── signal stateChanged(...)  ──排队──&gt; MainWindow::setPlaybackState()
+        ├── signal progressChanged(...) ──排队──&gt; MainWindow::setProgress()
+        └── signal queueChanged(...)   ──排队──&gt; AlarmController 保存队列 + setQueue()
+        │
+        ▼
+[播放线程] QMediaPlayer::EndOfMedia
+   -&gt; deferFinished("播报完成", true)
+   -&gt; QTimer::singleShot(0, ...)
+   -&gt; finishCurrent("播报完成")
+        ├── writeLog(...) -&gt; signal logAdded
+        │        └──排队──&gt; AlarmController::recordLog
+        │                     ├─ MainWindow::addLog
+        │                     └─ AlarmDatabase::appendLog
+        ├── resetCurrent()
+        ├── dispatch()  // 继续下一条
+        └── publishQueue()</code></pre></div>
+<p>对应的关键代码位置：</p>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>位置</th></tr></thead><tbody><tr><td>触发按钮</td><td><code>src/MainWindow.cpp:349</code>（<code>createSettingsPanel</code>）</td></tr><tr><td>控制器处理告警</td><td><code>src/AlarmController.cpp:203</code></td></tr><tr><td>投递到播放线程</td><td><code>src/AlarmController.cpp:203</code> 末尾的 <code>invokeMethod</code></td></tr><tr><td>入队</td><td><code>src/PlaybackWorker.cpp:124</code></td></tr><tr><td>状态机</td><td><code>src/PlaybackWorker.cpp:218</code></td></tr><tr><td>选下一条</td><td><code>src/PlaybackWorker.cpp:261</code></td></tr><tr><td>开始播放</td><td><code>src/PlaybackWorker.cpp:277</code></td></tr><tr><td>播放结束</td><td><code>src/PlaybackWorker.cpp:303</code></td></tr><tr><td>写日志信号</td><td><code>src/PlaybackWorker.cpp:398</code></td></tr><tr><td>日志落库</td><td><code>src/AlarmController.cpp:244</code> + <code>src/AlarmDatabase.cpp:365</code></td></tr><tr><td>队列保存</td><td><code>src/AlarmController.cpp:87</code>（<code>queueChanged</code> lambda）+ <code>src/AlarmDatabase.cpp:337</code></td></tr></tbody></table></div>
+<h3 id="自测题-9">自测题<a class="anchor" href="#自测题-9" aria-label="链接到此节">#</a></h3>
+<ol><li>这条链路里，哪些函数在播放线程执行？哪些在主线程执行？</li><li>如果 <code>sounds_</code> 里没有“严重”级音频，链路会在哪一步提前结束？</li><li><code>stateChanged</code> 和 <code>progressChanged</code> 是直接调用 <code>MainWindow</code> 的方法吗？为什么？</li><li>日志最终经过哪几个函数才显示到界面上？</li></ol>
+<hr>
+<h2 id="11-断点调试路线">11. 断点调试路线<a class="anchor" href="#11-断点调试路线" aria-label="链接到此节">#</a></h2>
+<h3 id="概念-9">概念<a class="anchor" href="#概念-9" aria-label="链接到此节">#</a></h3>
+<ul><li><strong>F5</strong>：启动调试。</li><li><strong>F10</strong>：逐过程（不进入函数内部）。</li><li><strong>F11</strong>：逐语句（进入函数内部）。</li><li><strong>Shift+F11</strong>：跳出当前函数。</li><li><strong>线程窗口</strong>：查看当前代码跑在哪个线程。</li><li><strong>监视窗口</strong>：查看 <code>m_current</code>、<code>m_pending</code>、<code>m_settings</code>、<code>m_attempt</code> 等。</li></ul>
+<h3 id="推荐断点">推荐断点<a class="anchor" href="#推荐断点" aria-label="链接到此节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>断点</th><th>位置</th><th>观察什么</th></tr></thead><tbody><tr><td>1</td><td><code>AlarmController::handleDeviceAlarm()</code></td><td>选中的音频 id、事件名</td></tr><tr><td>2</td><td><code>PlaybackWorker::enqueue()</code></td><td>入队前后的 <code>m_pending</code></td></tr><tr><td>3</td><td><code>PlaybackWorker::dispatch()</code></td><td>当前模式、是否抢占、<code>nextIndex()</code></td></tr><tr><td>4</td><td><code>PlaybackWorker::startItem()</code></td><td>最终播放的路径和 <code>preview</code> 标志</td></tr><tr><td>5</td><td><code>PlaybackWorker::deferFinished()</code></td><td><code>reachedEnd</code>、<code>m_attempt</code></td></tr><tr><td>6</td><td><code>PlaybackWorker::suspendCurrent()</code></td><td>为什么被打断、放回队首的条目</td></tr><tr><td>7</td><td><code>AlarmController::recordLog()</code></td><td>日志内容和落库结果</td></tr><tr><td>8</td><td><code>AlarmDatabase::saveQueue()</code></td><td>队列快照内容</td></tr></tbody></table></div>
+<h3 id="练习步骤">练习步骤<a class="anchor" href="#练习步骤" aria-label="链接到此节">#</a></h3>
+<ol><li>在 <code>handleDeviceAlarm()</code> 打断点，点击“触发严重”，看选中的音频 id。</li><li>在 <code>enqueue()</code> 打断点，按 F5，在<strong>线程窗口</strong>确认当前线程是 <code>AlarmPlayback</code>。</li><li>在 <code>dispatch()</code> 打断点，观察 <code>m_current</code> 和 <code>m_pending</code>。</li><li>播放提示级时，再触发严重级，观察 <code>suspendCurrent()</code> 把提示级 <code>prepend</code> 回队首。</li><li>在 <code>setProgress()</code> 打断点，确认它是在主线程执行的（信号排队回来）。</li><li>把静默时间设成包含当前时间，触发告警，观察“静默时段，未播报”日志。</li><li>播放中关闭程序，重新打开，观察队列恢复和日志恢复。</li></ol>
+<h3 id="自测题-10">自测题<a class="anchor" href="#自测题-10" aria-label="链接到此节">#</a></h3>
+<ol><li>为什么 <code>handleDeviceAlarm()</code> 和 <code>enqueue()</code> 不在同一个线程？</li><li>如何在 VS 的线程窗口确认某个槽运行在哪个线程？</li><li>想观察“抢占”过程，应该在哪两个断点之间来回按 F5？</li></ol>
+<hr>
+<h2 id="12-从零复刻路线">12. 从零复刻路线<a class="anchor" href="#12-从零复刻路线" aria-label="链接到此节">#</a></h2>
+<p>如果目标是“自己能独立写出来”，建议按下面顺序动手，每一步都能运行、能验证。</p>
+<h3 id="第-1-步最小-qt-widgets-程序">第 1 步：最小 Qt Widgets 程序<a class="anchor" href="#第-1-步最小-qt-widgets-程序" aria-label="链接到此节">#</a></h3>
+<ul><li><code>CMakeLists.txt</code>：<code>find_package(Qt6 ... Widgets)</code>、<code>qt_add_executable</code>、<code>target_link_libraries</code>。</li><li><code>main.cpp</code>：<code>QApplication</code> + 一个空 <code>QMainWindow</code>。</li><li>目标：能编译、能弹出窗口。</li></ul>
+<h3 id="第-2-步数据模型">第 2 步：数据模型<a class="anchor" href="#第-2-步数据模型" aria-label="链接到此节">#</a></h3>
+<ul><li>写 <code>Models.h</code>：枚举、四个结构体、<code>isQuietNow()</code>。</li><li>目标：能写一个小测试或在 <code>main()</code> 里打印枚举和静默判断。</li></ul>
+<h3 id="第-3-步静态界面">第 3 步：静态界面<a class="anchor" href="#第-3-步静态界面" aria-label="链接到此节">#</a></h3>
+<ul><li>用 <code>QVBoxLayout</code> / <code>QHBoxLayout</code> 搭出五个面板。</li><li>加 <code>PanelStyle.h</code> 的 QSS。</li><li>目标：界面长得和本项目一致，按钮能点但还没有逻辑。</li></ul>
+<h3 id="第-4-步数据库">第 4 步：数据库<a class="anchor" href="#第-4-步数据库" aria-label="链接到此节">#</a></h3>
+<ul><li>写 <code>AlarmDatabase</code>：建表、插入内置音频、读写设置/音库/队列/日志。</li><li>目标：运行后能在 <code>%LOCALAPPDATA%</code> 下看到 <code>alarm.sqlite3</code>，重启后数据还在。</li></ul>
+<h3 id="第-5-步控制器骨架">第 5 步：控制器骨架<a class="anchor" href="#第-5-步控制器骨架" aria-label="链接到此节">#</a></h3>
+<ul><li>写 <code>AlarmController</code>：把界面的信号接到处理函数，把数据库数据灌回界面。</li><li>目标：导入/编辑/删除/设置能落库并刷新界面。</li></ul>
+<h3 id="第-6-步播放线程">第 6 步：播放线程<a class="anchor" href="#第-6-步播放线程" aria-label="链接到此节">#</a></h3>
+<ul><li>写 <code>PlaybackWorker</code>：<code>initialize()</code>、<code>enqueue()</code>、<code>dispatch()</code>、<code>startItem()</code>。</li><li>先实现最简单的 FIFO，能播放、能结束、能写日志。</li><li>目标：点“触发提示”能听到声音，日志能出现。</li></ul>
+<h3 id="第-7-步逐步加难度">第 7 步：逐步加难度<a class="anchor" href="#第-7-步逐步加难度" aria-label="链接到此节">#</a></h3>
+<p>按顺序加：</p>
+<ol><li>暂停/继续、停止、进度、音量。</li><li>优先级抢占 + 被打断后重播。</li><li>手动试听 + 自动告警优先。</li><li>单条循环。</li><li>静默时段（先做同日，再做跨午夜）。</li><li>队列持久化与重启恢复。</li><li>删除/编辑音频时同步队列。</li></ol>
+<h3 id="第-8-步部署">第 8 步：部署<a class="anchor" href="#第-8-步部署" aria-label="链接到此节">#</a></h3>
+<ul><li>配置 <code>windeployqt</code>。</li><li>把 exe 拷到干净目录/另一台机器验证。</li><li>检查 <code>platforms</code>、<code>multimedia</code>、<code>sqldrivers</code>、<code>translations</code> 是否齐全。</li></ul>
+<h3 id="自测题-11">自测题<a class="anchor" href="#自测题-11" aria-label="链接到此节">#</a></h3>
+<ol><li>哪一步最容易出现“能编译但运行崩溃”？为什么？</li><li>如果不先做数据库，直接做播放，会缺哪些状态？</li><li>优先级抢占和静默恢复都会用到 <code>prepend</code>，它们的共同点是什么？</li></ol>
+<hr>
+<h2 id="13-自测题参考答案">13. 自测题参考答案<a class="anchor" href="#13-自测题参考答案" aria-label="链接到此节">#</a></h2>
+<blockquote><p>先自己回答，再对照。答案只给要点，不展开。</p></blockquote>
+<h3 id="第-1-章">第 1 章<a class="anchor" href="#第-1-章" aria-label="链接到此节">#</a></h3>
+<ol><li><strong>Qt Widgets。</strong> 没有 <code>.qml</code> 文件，没有链接 <code>Quick/Qml</code>，入口是 <code>QApplication</code> + <code>QMainWindow</code>，界面在 C++ 中创建。</li><li><code>MainWindow</code> 和 <code>AlarmDatabase</code> 留在主线程；<code>PlaybackWorker</code> 放在播放线程。</li><li>因为控件只能在 GUI 线程操作；播放线程直接调用会违反 Qt 的线程规则，可能崩溃或界面异常。</li></ol>
+<h3 id="第-2-章">第 2 章<a class="anchor" href="#第-2-章" aria-label="链接到此节">#</a></h3>
+<ol><li>会破坏已存在数据库里的 <code>level</code> 含义；旧数据 3 会被当成别的等级或不符合约束。</li><li>因为同一首音频可以被不同事件复用，事件名和音频要分开存。</li><li>06:59:59 静默；07:00:00 不静默（结束时刻不包含）。</li><li><code>Q_DECLARE_METATYPE</code> 让类型可用于 <code>QVariant</code>；<code>qRegisterMetaType</code> 在运行时按名字注册，队列连接才能按类型创建/复制参数。</li></ol>
+<h3 id="第-3-章">第 3 章<a class="anchor" href="#第-3-章" aria-label="链接到此节">#</a></h3>
+<ol><li>可能崩溃或行为异常：<code>QWidget</code> 依赖 <code>QApplication</code> 初始化的 GUI 环境。</li><li><code>main()</code> 继续执行 <code>app.exec()</code> 之后的代码，通常就是 <code>return</code> 退出。</li><li>防止同一个数据目录被两个进程同时打开，避免两个 SQLite 连接互相写坏数据。</li><li>控制器构造时需要 <code>MainWindow&amp;</code>，且之后要把界面的信号接到控制器。</li></ol>
+<h3 id="第-4-章">第 4 章<a class="anchor" href="#第-4-章" aria-label="链接到此节">#</a></h3>
+<ol><li>行号会变，id 稳定；存 id 可以准确找回完整对象，避免删除/排序后指错。</li><li><code>setValue</code>/<code>setChecked</code> 会触发信号，再次 <code>sendSettings()</code>，形成回环甚至递归。</li><li>会产生大量 <code>seek</code> 调用，播放器来不及响应，界面卡顿、声音抖动。</li><li>QSS 引擎不会自动监听动态属性变化，必须重新 polish 才会应用新规则。</li><li>更新 <code>lastTrigger_</code> 文字，并 <code>emit triggerRequested(level)</code>。</li></ol>
+<h3 id="第-5-章">第 5 章<a class="anchor" href="#第-5-章" aria-label="链接到此节">#</a></h3>
+<ol><li>直接调用会在主线程执行 <code>worker</code> 的成员函数，违反线程归属。</li><li>跨线程传递自定义类型，必须走队列连接，让参数复制到接收者线程。</li><li>先确保播放器/定时器在播放线程里停掉，再退出事件循环，避免资源在线程结束后才释放。</li><li>工作线程的快照可能是在删除之前发出的，主线程处理时已经过期；再过滤一次防止把已删除条目写回。</li><li>保持界面和数据库一致；否则界面显示“已保存”，但数据库其实没变。</li></ol>
+<h3 id="第-6-章">第 6 章<a class="anchor" href="#第-6-章" aria-label="链接到此节">#</a></h3>
+<ol><li>同级没有“谁更紧急”，按到达顺序最公平；id 最大只在“选音”时用于优先使用最新导入的音频。</li><li><code>dispatch()</code> 发现待播最高等级 &gt; 当前等级 → <code>suspendCurrent()</code> 把提示级 <code>prepend</code> 到队首并 <code>resetCurrent()</code> → 然后 <code>startItem()</code> 播严重级；提示级在严重级播完后从队首取出重播。</li><li>当前条目结束后要立即决定下一条：继续播、等静默、还是没任务。</li><li>媒体回调可能延迟到达；如果期间已经切换到别的音频，旧回调必须忽略。</li><li>试听是临时行为，不应该在重启后恢复；<code>publishQueue()</code> 也排除了试听。</li><li><code>m_pending</code> 不变（循环的是 <code>m_current</code>），直到用户停止或模式切换。</li></ol>
+<h3 id="第-7-章">第 7 章<a class="anchor" href="#第-7-章" aria-label="链接到此节">#</a></h3>
+<ol><li>06:59:59 静默；07:00:00 不静默。</li><li>不会。<code>enqueue()</code> 在静默时直接写日志返回，没有进入 <code>m_pending</code>。</li><li>因为静默可能自行开始/结束，不依赖用户操作；定时器负责检测边界并重新调度。</li><li>试听是用户主动行为，且通常用于选音/验证，不应该被自动静默拦截。</li></ol>
+<h3 id="第-8-章">第 8 章<a class="anchor" href="#第-8-章" aria-label="链接到此节">#</a></h3>
+<ol><li>建库时执行了 <code>PRAGMA foreign_keys = ON</code>，并且 <code>playback_queue.sound_id</code> 配了 <code>ON DELETE CASCADE</code>。</li><li>队列短，整表覆盖简单可靠；事务保证不会出现删了没插的中间态。</li><li>避免时区和夏令时问题；显示时再转本地时间。</li><li><code>open()</code> 里的 <code>QSqlDatabase::isDriverAvailable("QSQLITE")</code> 会失败，提示无法加载驱动。</li><li>区分“全新库”和“已初始化库”，避免每次启动重复插入内置音频；也为以后升级表结构留出入口。</li></ol>
+<h3 id="第-9-章">第 9 章<a class="anchor" href="#第-9-章" aria-label="链接到此节">#</a></h3>
+<ol><li><code>#include</code> 只让编译器认识声明；<code>target_link_libraries</code> 才把实现库链接进来，否则链接阶段报未定义符号。</li><li>只有带 <code>Q_OBJECT</code> 的类才需要 moc；<code>AlarmDatabase</code> 不是 QObject，也不需要信号槽。</li><li>会被重新生成（moc/rcc 是构建产物）。</li><li>最可能缺 Qt DLL、平台插件、多媒体后端或 SQLite 驱动；用 <code>windeployqt</code> 部署。</li><li>6.8 是最低版本；实际版本看 <code>CMakeCache.txt</code> 的 <code>Qt6_DIR</code>，本项目是 6.11.1。</li></ol>
+<h3 id="第-10-章">第 10 章<a class="anchor" href="#第-10-章" aria-label="链接到此节">#</a></h3>
+<ol><li>播放线程：<code>enqueue</code>、<code>dispatch</code>、<code>nextIndex</code>、<code>startItem</code>、<code>deferFinished</code>、<code>finishCurrent</code>、<code>suspendCurrent</code>、<code>resetCurrent</code>、<code>publishQueue/publishState/writeLog</code>；主线程：界面按钮、<code>handleDeviceAlarm</code>、<code>recordLog</code>、<code>addLog</code>、数据库读写。</li><li>在 <code>handleDeviceAlarm()</code> 里找不到选中音频时提前结束，只写“未配置”日志并提示。</li><li>不是直接调用；它们是跨线程信号，用 <code>Qt::QueuedConnection</code> 排队到主线程执行。</li><li><code>writeLog()</code> → <code>logAdded</code> 信号 → <code>AlarmController::recordLog()</code> → <code>MainWindow::addLog()</code> + <code>AlarmDatabase::appendLog()</code>。</li></ol>
+<h3 id="第-11-章">第 11 章<a class="anchor" href="#第-11-章" aria-label="链接到此节">#</a></h3>
+<ol><li><code>handleDeviceAlarm()</code> 在控制器（主线程），<code>enqueue()</code> 在播放线程；通过 <code>invokeMethod</code>/队列连接跨线程。</li><li>VS 调试时打开“线程”窗口，断点命中后看当前线程名（本项目播放线程名是 <code>AlarmPlayback</code>）。</li><li>在 <code>dispatch()</code> 和 <code>suspendCurrent()</code>（或 <code>startItem()</code>）之间按 F5。</li></ol>
+<h3 id="第-12-章">第 12 章<a class="anchor" href="#第-12-章" aria-label="链接到此节">#</a></h3>
+<ol><li>第 6 步播放线程：QMediaPlayer/QAudioOutput 的线程归属、对象创建时机、信号回调最容易出错。</li><li>缺设置、音库、队列、日志的持久化，重启后状态全丢，也无法恢复未播完的告警。</li><li>都表示“这条还没完整播完，但应该优先/尽快再播”，所以放回队首从头重播。</li></ol>
+<hr>
+<h2 id="14-术语表">14. 术语表<a class="anchor" href="#14-术语表" aria-label="链接到此节">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>术语</th><th>含义</th></tr></thead><tbody><tr><td><strong>Qt Widgets</strong></td><td>Qt 的传统桌面控件库，用 C++ 创建按钮、列表、窗口等</td></tr><tr><td><strong>QML / Qt Quick</strong></td><td>Qt 的声明式 UI 技术，本项目未使用</td></tr><tr><td><strong>QSS</strong></td><td>Qt Style Sheets，类似 CSS，用来给 Widgets 化妆</td></tr><tr><td><strong>信号 / 槽</strong></td><td>Qt 的对象间通信机制；信号表示“发生了什么”，槽是响应函数</td></tr><tr><td><strong>moc</strong></td><td>Meta-Object Compiler，为带 <code>Q_OBJECT</code> 的类生成元对象代码</td></tr><tr><td><strong>qrc</strong></td><td>Qt Resource，把图片/音频等编译进 exe 的资源系统</td></tr><tr><td><strong>队列连接</strong></td><td><code>Qt::QueuedConnection</code>，跨线程时把调用排入接收者线程的事件队列</td></tr><tr><td><strong>元类型</strong></td><td>能被 <code>QVariant</code> 和队列连接识别/复制的类型</td></tr><tr><td><strong>线程归属</strong></td><td>QObject 属于创建它的线程；它的槽默认在该线程执行</td></tr><tr><td><strong>事务</strong></td><td>一组数据库操作，要么全部成功，要么全部回滚</td></tr><tr><td><strong>Prepared Statement</strong></td><td>带 <code>?</code> 占位符的预编译 SQL，参数单独绑定</td></tr><tr><td><strong>级联删除</strong></td><td>删除主表行时，自动删除引用它的从表行</td></tr><tr><td><strong>user_version</strong></td><td>SQLite 内置的数据库结构版本号</td></tr><tr><td><strong>AUTOMOC</strong></td><td>CMake 自动运行 moc 的机制</td></tr><tr><td><strong>windeployqt</strong></td><td>Qt 提供的部署工具，把运行所需 DLL/插件复制到 exe 旁边</td></tr></tbody></table></div>
+<hr>
+<h2 id="附推荐阅读顺序">附：推荐阅读顺序<a class="anchor" href="#附推荐阅读顺序" aria-label="链接到此节">#</a></h2>
+<ol><li><code>src/Models.h</code></li><li><code>src/main.cpp</code></li><li><code>src/MainWindow.h</code> → <code>src/MainWindow.cpp</code></li><li><code>src/AlarmController.h</code> → <code>src/AlarmController.cpp</code> 的 <code>start()</code></li><li><code>src/PlaybackWorker.h</code> → <code>src/PlaybackWorker.cpp</code> 的 <code>enqueue()</code> / <code>dispatch()</code></li><li><code>src/AlarmDatabase.cpp</code> 的 <code>initializeSchema()</code> / <code>saveQueue()</code></li><li><code>CMakeLists.txt</code></li></ol>
+<p>读每一段时，先看文件头注释，再看函数上方注释，最后对照本章的“自测题”检验是否真的理解。</p>
+      <footer class="page-footer">
+        <span>本页由 <code>学习笔记.md</code> 导出 · <time datetime="2026-12-05">2026-12-05</time></span>
+        <span>Qt 6.11.1 · MSVC 2022 x64 · C++17</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var themeButton = document.getElementById('theme-toggle');
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    if (themeButton) {
+      themeButton.textContent = theme === 'dark' ? '☀ 浅色' : '🌙 深色';
+      themeButton.setAttribute('aria-label', theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
+    }
+  }
+
+  applyTheme(root.getAttribute('data-theme') || 'light');
+
+  if (themeButton) {
+    themeButton.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem('iva-theme', next);
+      } catch (error) {
+        // 某些浏览器在 file:// 下可能禁用 localStorage，忽略即可
+      }
+    });
+  }
+
+  // 复制代码
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-btn'), function (button) {
+    button.addEventListener('click', function () {
+      var block = button.closest('.code-block');
+      var code = block ? block.querySelector('pre code') : null;
+      if (!code) return;
+
+      var text = code.textContent;
+
+      function done() {
+        var original = button.textContent;
+        button.textContent = '已复制';
+        button.classList.add('copied');
+        window.setTimeout(function () {
+          button.textContent = original;
+          button.classList.remove('copied');
+        }, 1200);
+      }
+
+      function fallbackCopy() {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          if (document.execCommand('copy')) done();
+        } catch (error) {
+          // 复制失败时不打扰用户
+        }
+        document.body.removeChild(area);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  });
+
+  // 阅读进度与回到顶部
+  var progress = document.getElementById('reading-progress');
+  var backToTop = document.getElementById('back-to-top');
+
+  function updateScrollState() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var ratio = max > 0 ? doc.scrollTop / max : 0;
+    if (progress) progress.style.width = (ratio * 100) + '%';
+    if (backToTop) backToTop.classList.toggle('show', doc.scrollTop > 600);
+  }
+
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  window.addEventListener('resize', updateScrollState);
+  updateScrollState();
+
+  if (backToTop) {
+    backToTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // 侧边栏当前章节高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('.side-link'));
+  var linkById = {};
+  links.forEach(function (link) {
+    linkById[link.getAttribute('href').slice(1)] = link;
+  });
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('h2[id]'));
+
+  if ('IntersectionObserver' in window && sections.length) {
+    var ratios = {};
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        ratios[entry.target.id] = entry.isIntersecting ? entry.intersectionRatio : 0;
+      });
+
+      var bestId = null;
+      var bestRatio = 0;
+      Object.keys(ratios).forEach(function (id) {
+        if (ratios[id] > bestRatio) {
+          bestRatio = ratios[id];
+          bestId = id;
+        }
+      });
+
+      if (bestId) {
+        links.forEach(function (link) { link.classList.remove('active'); });
+        if (linkById[bestId]) linkById[bestId].classList.add('active');
+      }
+    }, { rootMargin: '-14% 0px -70% 0px', threshold: [0, 0.1, 0.5, 1] });
+
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+
+  links.forEach(function (link) {
+    link.addEventListener('click', function () {
+      links.forEach(function (item) { item.classList.remove('active'); });
+      link.classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>
